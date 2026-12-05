@@ -34,6 +34,7 @@
     --create-bg: #0f1e3b; --create-txt: #93c5fd; --create-bdr: #1e40af;
 
     --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --icon-color: #f5f7fb;
   }
 
   /* ---------- Tema claro ---------- */
@@ -51,6 +52,7 @@
     --caution-bg: #fff7e6; --caution-txt: #b45309; --caution-bdr: #fcd34d;
     --danger-bg: #fdecec; --danger-txt: #b91c1c; --danger-bdr: #fca5a5;
     --create-bg: #e8f0fe; --create-txt: #1d4ed8; --create-bdr: #93c5fd;
+    --icon-color: #51607a;
   }
 
   *{ box-sizing: border-box; }
@@ -162,8 +164,20 @@
     margin-bottom:2px;
   }
   .feature-btn:hover{ background: var(--bg-elev-2); }
-  .feature-btn.active{ background: var(--accent-dim); color:#fff; }
-  .feature-btn .icon{ font-size:15px; width:18px; text-align:center; }
+  .feature-btn.active{ background: var(--accent-dim); color: var(--text); }
+  .feature-btn .icon{
+    width:18px; height:18px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--icon-color);
+  }
+  .feature-btn .icon svg{ width:16px; height:16px; display:block; }
+  .feature-btn.active .icon{ color: inherit; }
+  .feature-btn .num{
+    width:14px; flex-shrink:0; text-align:center;
+    font-size:11px; font-weight:600; color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .feature-btn.active .num{ color: inherit; opacity: .75; }
 
   .empty-sidebar{
     margin: 10px 8px;
@@ -430,6 +444,91 @@
   #feature-sq .tag-SELECT_INTO { background: var(--danger-bg);  color: var(--danger-txt);  border:1px solid var(--danger-bdr); }
 
   #feature-sq .empty-state { font-size: 13px; color: var(--text-dim); font-style: italic; padding: 4px 0; }
+
+  /* =====================================================================
+     Funcionalidade: Formatador SQL
+     Escopado dentro de #feature-sqlfmt, mesmo padrão de isolamento das
+     demais funcionalidades.
+     ===================================================================== */
+  #feature-sqlfmt{ --radius: 8px; --radius-lg: 12px; max-width: 1000px; }
+
+  #feature-sqlfmt .editor-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
+  }
+  #feature-sqlfmt .editor-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-elev);
+    transition: border-color .15s;
+  }
+  #feature-sqlfmt .editor-wrap:focus-within { border-color: var(--accent); }
+  #feature-sqlfmt textarea {
+    display: block; width: 100%;
+    min-height: 200px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text);
+    background: transparent;
+    border: none; outline: none; resize: vertical;
+    tab-size: 2;
+    caret-color: var(--accent);
+  }
+  #feature-sqlfmt textarea::placeholder { color: var(--text-dim); opacity: 0.8; }
+  #feature-sqlfmt textarea[readonly] { color: var(--text); cursor: text; }
+
+  #feature-sqlfmt .sqlfmt-opts {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-top: 14px;
+  }
+  #feature-sqlfmt .sqlfmt-field {
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--text-dim);
+  }
+  #feature-sqlfmt .sqlfmt-field select {
+    font-family: inherit;
+    font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: normal;
+    color: var(--text);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  #feature-sqlfmt .sqlfmt-field select:focus { outline: none; border-color: var(--accent); }
+
+  #feature-sqlfmt .actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+  #feature-sqlfmt .hint { font-size: 11.5px; color: var(--text-dim); }
+  #feature-sqlfmt .btn-primary {
+    padding: 10px 22px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    letter-spacing: -0.01em;
+  }
+  #feature-sqlfmt .btn-primary:hover { opacity: .88; }
+  #feature-sqlfmt .btn-primary:active { transform: scale(.97); }
+  #feature-sqlfmt .btn-ghost {
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  #feature-sqlfmt .btn-ghost:hover { color: var(--text); background: var(--bg-elev-2); }
+
+  #feature-sqlfmt #sqlfmt-results { margin-top: 26px; }
 
   /* =====================================================================
      Funcionalidade: Gerador de Senhas
@@ -700,7 +799,7 @@
   <div id="layout">
     <div id="sidebar">
       <button class="feature-btn home-btn active" id="home-nav-btn">
-        <span class="icon">🏠</span><span>Início</span>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>Início</span>
       </button>
       <h2>Funcionalidades</h2>
       <div id="feature-list"></div>
@@ -1077,6 +1176,416 @@ const SafeQueryFeature = (function () {
   }
 
   return { render: render, analyze: analyze };
+})();
+</script>
+
+<script>
+/* =========================================================================
+   Funcionalidade: Formatador SQL (inspirado no poorsql.com)
+   Escopado dentro de #feature-sqlfmt. Lógica de formatação isolada no
+   objeto interno SqlFmt (tokeniza protegendo strings/colchetes/comentários,
+   funde palavras-chave compostas como "GROUP BY" e reconstrói a consulta
+   com quebras de linha e indentação). Não é um parser completo de T-SQL:
+   trata bem SELECT/INSERT/UPDATE/DELETE do dia a dia; expressões CASE
+   ficam com as palavras-chave padronizadas mas em uma única linha.
+   ========================================================================= */
+const SqlFormatterFeature = (function () {
+
+  // ---- 1) Protege literais (strings, identificadores com colchetes, comentários) ----
+  function protectLiterals(sql) {
+    const vault = [];
+    function stash(text) { vault.push(text); return '\u0001' + (vault.length - 1) + '\u0001'; }
+
+    let out = '';
+    let i = 0;
+    const n = sql.length;
+    while (i < n) {
+      const ch = sql[i];
+      const two = sql.substr(i, 2);
+
+      if (ch === "'") {
+        let j = i + 1;
+        while (j < n) {
+          if (sql[j] === "'") {
+            if (sql[j + 1] === "'") { j += 2; continue; }
+            j++; break;
+          }
+          j++;
+        }
+        out += stash(sql.slice(i, j));
+        i = j;
+        continue;
+      }
+
+      if (ch === '[') {
+        let j = i + 1;
+        while (j < n && sql[j] !== ']') j++;
+        if (j < n) j++;
+        out += stash(sql.slice(i, j));
+        i = j;
+        continue;
+      }
+
+      if (two === '--') {
+        let j = i + 2;
+        while (j < n && sql[j] !== '\n') j++;
+        out += stash(sql.slice(i, j));
+        i = j;
+        continue;
+      }
+
+      if (two === '/*') {
+        let j = sql.indexOf('*/', i + 2);
+        j = j === -1 ? n : j + 2;
+        out += stash(sql.slice(i, j));
+        i = j;
+        continue;
+      }
+
+      out += ch;
+      i++;
+    }
+    return { protectedSql: out, vault: vault };
+  }
+
+  // ---- 2) Tokeniza ----
+  const TOKEN_RE = /\u0001\d+\u0001|<>|<=|>=|!=|!<|!>|::|\+=|-=|\*=|\/=|[(),;]|[A-Za-z_#@][A-Za-z0-9_#@$]*|\d+\.\d+|\d+|\S/g;
+
+  function tokenize(protectedSql, vault) {
+    const raw = protectedSql.match(TOKEN_RE) || [];
+    return raw.map(function (text) {
+      const m = /^\u0001(\d+)\u0001$/.exec(text);
+      if (m) {
+        const original = vault[Number(m[1])];
+        let kind = 'literal';
+        if (original[0] === "'") kind = 'string';
+        else if (original[0] === '[') kind = 'bracket';
+        else if (original.slice(0, 2) === '--' || original.slice(0, 2) === '/*') kind = 'comment';
+        return { type: kind, text: original };
+      }
+      if (/^[A-Za-z_#@][A-Za-z0-9_#@$]*$/.test(text)) return { type: 'ident', text: text };
+      if (/^\d+(\.\d+)?$/.test(text)) return { type: 'number', text: text };
+      if (text === '(' || text === ')') return { type: 'paren', text: text };
+      if (text === ',') return { type: 'comma', text: text };
+      if (text === ';') return { type: 'semi', text: text };
+      return { type: 'op', text: text };
+    });
+  }
+
+  // ---- 3) Palavras-chave ----
+  const KEYWORDS = new Set([
+    'select', 'from', 'where', 'group', 'by', 'order', 'having', 'union', 'all',
+    'distinct', 'top', 'insert', 'into', 'values', 'update', 'set', 'delete',
+    'inner', 'left', 'right', 'full', 'outer', 'cross', 'join', 'on', 'apply',
+    'and', 'or', 'not', 'in', 'exists', 'between', 'like', 'is', 'null',
+    'as', 'case', 'when', 'then', 'else', 'end', 'asc', 'desc',
+    'with', 'go', 'nolock', 'readuncommitted', 'holdlock', 'rowlock', 'begin',
+    'commit', 'rollback', 'transaction', 'tran', 'merge', 'using', 'matched',
+    'output', 'declare', 'print', 'exec', 'execute', 'over', 'partition',
+    'default', 'truncate', 'table', 'create', 'alter', 'drop', 'view',
+    'procedure', 'function', 'trigger', 'index'
+  ]);
+
+  const SPACE_BEFORE_PAREN_AFTER = new Set([
+    'select', 'from', 'where', 'and', 'or', 'not', 'in', 'exists', 'values',
+    'top', 'on', 'having', 'set', 'when', 'then', 'else', 'as', 'join',
+    'union', 'into'
+  ]);
+
+  const LINE_BREAK_BEFORE = new Set([
+    'select', 'from', 'where', 'groupby', 'orderby', 'having', 'union',
+    'insertinto', 'values', 'update', 'set', 'delete', 'deletefrom', 'join',
+    'merge', 'go'
+  ]);
+
+  const CONDITION_CLAUSES = new Set(['where', 'on', 'having']);
+
+  function lower(tok) { return tok.text.toLowerCase(); }
+  function isKeyword(tok) { return tok.type === 'ident' && KEYWORDS.has(lower(tok)); }
+
+  // ---- 4) Funde frases de palavras-chave compostas ----
+  function mergePhrases(tokens) {
+    const out = [];
+    let i = 0;
+    function kw(idx, word) { return tokens[idx] && isKeyword(tokens[idx]) && lower(tokens[idx]) === word; }
+    while (i < tokens.length) {
+      const t = tokens[i];
+      if (kw(i, 'group') && kw(i + 1, 'by')) { out.push({ type: 'kw', kind: 'groupby', text: 'GROUP BY' }); i += 2; continue; }
+      if (kw(i, 'order') && kw(i + 1, 'by')) { out.push({ type: 'kw', kind: 'orderby', text: 'ORDER BY' }); i += 2; continue; }
+      if (kw(i, 'union')) {
+        if (kw(i + 1, 'all')) { out.push({ type: 'kw', kind: 'union', text: 'UNION ALL' }); i += 2; continue; }
+        out.push({ type: 'kw', kind: 'union', text: 'UNION' }); i += 1; continue;
+      }
+      if (kw(i, 'insert') && kw(i + 1, 'into')) { out.push({ type: 'kw', kind: 'insertinto', text: 'INSERT INTO' }); i += 2; continue; }
+      if (kw(i, 'insert')) { out.push({ type: 'kw', kind: 'insertinto', text: 'INSERT' }); i += 1; continue; }
+      if (kw(i, 'delete') && kw(i + 1, 'from')) { out.push({ type: 'kw', kind: 'deletefrom', text: 'DELETE FROM' }); i += 2; continue; }
+      if (kw(i, 'delete')) { out.push({ type: 'kw', kind: 'deletefrom', text: 'DELETE' }); i += 1; continue; }
+      if (kw(i, 'inner') || kw(i, 'left') || kw(i, 'right') || kw(i, 'full') || kw(i, 'cross') || kw(i, 'join')) {
+        let j = i;
+        const words = [];
+        if (kw(j, 'inner') || kw(j, 'left') || kw(j, 'right') || kw(j, 'full') || kw(j, 'cross')) { words.push(lower(tokens[j]).toUpperCase()); j++; }
+        if (kw(j, 'outer')) { words.push('OUTER'); j++; }
+        if (kw(j, 'join')) { words.push('JOIN'); j++; out.push({ type: 'kw', kind: 'join', text: words.join(' ') }); i = j; continue; }
+      }
+      if (kw(i, 'cross') && kw(i + 1, 'apply')) { out.push({ type: 'kw', kind: 'join', text: 'CROSS APPLY' }); i += 2; continue; }
+      if (kw(i, 'outer') && kw(i + 1, 'apply')) { out.push({ type: 'kw', kind: 'join', text: 'OUTER APPLY' }); i += 2; continue; }
+      if (isKeyword(t)) { out.push({ type: 'kw', kind: lower(t), text: lower(t).toUpperCase() }); i += 1; continue; }
+      out.push(t);
+      i += 1;
+    }
+    return out;
+  }
+
+  // ---- 5) Formata ----
+  function applyKeywordCase(text, mode) {
+    if (mode === 'lower') return text.toLowerCase();
+    if (mode === 'upper') return text.toUpperCase();
+    return text;
+  }
+
+  function format(sql, opts) {
+    opts = opts || {};
+    const indentUnit = opts.indent === 'tab' ? '\t' : ' '.repeat(opts.indent || 4);
+    const keywordCase = opts.keywordCase || 'upper';
+    const commaStyle = opts.commaStyle || 'trailing';
+
+    const protectResult = protectLiterals(sql);
+    const rawTokens = tokenize(protectResult.protectedSql, protectResult.vault);
+    const tokens = mergePhrases(rawTokens);
+
+    let out = '';
+    let line = '';
+    let depth = 0;
+    const subqueryParenDepths = [];
+
+    function curIndent(extra) { return indentUnit.repeat(Math.max(0, depth + (extra || 0))); }
+    function newline(extraIndent) {
+      out += (out.length ? '\n' : '');
+      line = curIndent(extraIndent);
+      out += line;
+    }
+    function append(text, opts2) {
+      opts2 = opts2 || {};
+      if (line.length === 0 || /\s$/.test(line) || /\($/.test(line) || opts2.noSpaceBefore) {
+        out += text;
+      } else {
+        out += ' ' + text;
+      }
+      line += text;
+    }
+
+    let lastEmitted = null;
+    let lastClauseKind = null;
+
+    for (let idx = 0; idx < tokens.length; idx++) {
+      const t = tokens[idx];
+
+      if (t.type === 'kw') {
+        const kind = t.kind;
+        const text = applyKeywordCase(t.text, keywordCase);
+
+        if (kind === 'go') {
+          out += (out.length ? '\n\n' : '') + applyKeywordCase('GO', keywordCase) + '\n';
+          line = '';
+          lastEmitted = t; lastClauseKind = null;
+          continue;
+        }
+
+        if (LINE_BREAK_BEFORE.has(kind)) {
+          newline();
+          lastClauseKind = kind;
+          append(text, { noSpaceBefore: true });
+        } else if (kind === 'and' || kind === 'or') {
+          if (CONDITION_CLAUSES.has(lastClauseKind) || lastClauseKind === 'join') {
+            newline(1);
+            append(text, { noSpaceBefore: true });
+          } else {
+            append(text);
+          }
+        } else {
+          append(text);
+        }
+        lastEmitted = t;
+        continue;
+      }
+
+      if (t.type === 'paren' && t.text === '(') {
+        const prevIsIdent = lastEmitted && (lastEmitted.type === 'ident' || lastEmitted.type === 'literal');
+        const prevIsKwWantingSpace = lastEmitted && lastEmitted.type === 'kw' && SPACE_BEFORE_PAREN_AFTER.has(lastEmitted.kind);
+        const noSpace = prevIsIdent && !prevIsKwWantingSpace;
+        append('(', { noSpaceBefore: noSpace });
+
+        const next = tokens[idx + 1];
+        const isSubquery = next && next.type === 'kw' && next.kind === 'select';
+        depth++;
+        subqueryParenDepths.push(isSubquery ? depth : 0);
+        lastEmitted = t;
+        continue;
+      }
+
+      if (t.type === 'paren' && t.text === ')') {
+        const wasSubquery = subqueryParenDepths.pop() === depth;
+        depth = Math.max(0, depth - 1);
+        if (wasSubquery) newline();
+        append(')', { noSpaceBefore: true });
+        lastEmitted = t;
+        continue;
+      }
+
+      if (t.type === 'comma') {
+        if (depth === 0) {
+          if (commaStyle === 'leading') { newline(1); append(',', { noSpaceBefore: true }); }
+          else { append(',', { noSpaceBefore: true }); newline(1); }
+        } else {
+          append(',', { noSpaceBefore: true });
+        }
+        lastEmitted = t;
+        continue;
+      }
+
+      if (t.type === 'semi') {
+        append(';', { noSpaceBefore: true });
+        lastEmitted = t;
+        lastClauseKind = null;
+        continue;
+      }
+
+      if (t.type === 'op') {
+        const noSpaceOps = (t.text === '.' || t.text === '::');
+        append(t.text, { noSpaceBefore: noSpaceOps });
+        lastEmitted = t;
+        continue;
+      }
+
+      append(t.text, { noSpaceBefore: lastEmitted && lastEmitted.type === 'op' && lastEmitted.text === '.' });
+      lastEmitted = t;
+    }
+
+    return out.trim() + (out.trim().length ? '\n' : '');
+  }
+
+  /* ------------------------------- UI ------------------------------- */
+
+  function render(container) {
+    container.innerHTML =
+      '<h1>Formatador SQL</h1>' +
+      '<p class="subtitle">Cole uma consulta T-SQL e receba ela formatada, com indentação e quebras de linha consistentes — inspirado no poorsql.com. Tudo roda localmente no navegador.</p>' +
+      '<div id="feature-sqlfmt">' +
+        '<div class="editor-label">Consulta original</div>' +
+        '<div class="editor-wrap">' +
+          '<textarea id="sqlfmt-input" spellcheck="false" placeholder="Cole aqui a consulta SQL que deseja formatar..."></textarea>' +
+        '</div>' +
+
+        '<div class="sqlfmt-opts">' +
+          '<label class="sqlfmt-field">' +
+            '<span>Palavras-chave</span>' +
+            '<select id="sqlfmt-case">' +
+              '<option value="upper" selected>MAIÚSCULAS</option>' +
+              '<option value="lower">minúsculas</option>' +
+              '<option value="keep">Como digitado</option>' +
+            '</select>' +
+          '</label>' +
+          '<label class="sqlfmt-field">' +
+            '<span>Indentação</span>' +
+            '<select id="sqlfmt-indent">' +
+              '<option value="4" selected>4 espaços</option>' +
+              '<option value="2">2 espaços</option>' +
+              '<option value="tab">Tab</option>' +
+            '</select>' +
+          '</label>' +
+          '<label class="sqlfmt-field">' +
+            '<span>Vírgulas</span>' +
+            '<select id="sqlfmt-comma">' +
+              '<option value="trailing" selected>No fim da linha</option>' +
+              '<option value="leading">No início da linha</option>' +
+            '</select>' +
+          '</label>' +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<button class="btn-primary" id="sqlfmt-btn-format">Formatar</button>' +
+          '<button class="btn-ghost" id="sqlfmt-btn-clear">Limpar</button>' +
+          '<span class="hint">Nada é enviado pela rede — a formatação acontece aqui no navegador.</span>' +
+        '</div>' +
+
+        '<div id="sqlfmt-results">' +
+          '<div class="editor-label">Resultado</div>' +
+          '<div class="editor-wrap">' +
+            '<textarea id="sqlfmt-output" spellcheck="false" readonly></textarea>' +
+          '</div>' +
+          '<div class="actions">' +
+            '<button class="btn-ghost" id="sqlfmt-btn-copy">Copiar</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const input = container.querySelector('#sqlfmt-input');
+    const output = container.querySelector('#sqlfmt-output');
+    const results = container.querySelector('#sqlfmt-results');
+    const caseSel = container.querySelector('#sqlfmt-case');
+    const indentSel = container.querySelector('#sqlfmt-indent');
+    const commaSel = container.querySelector('#sqlfmt-comma');
+    const formatBtn = container.querySelector('#sqlfmt-btn-format');
+    const clearBtn = container.querySelector('#sqlfmt-btn-clear');
+    const copyBtn = container.querySelector('#sqlfmt-btn-copy');
+
+    results.style.display = 'none';
+
+    function currentOpts() {
+      const indentRaw = indentSel.value;
+      return {
+        keywordCase: caseSel.value,
+        indent: indentRaw === 'tab' ? 'tab' : Number(indentRaw),
+        commaStyle: commaSel.value
+      };
+    }
+
+    function doFormat() {
+      const sql = input.value;
+      if (!sql || !sql.trim()) { results.style.display = 'none'; return; }
+      output.value = format(sql, currentOpts());
+      results.style.display = 'block';
+    }
+
+    function copyToClipboard() {
+      const text = output.value;
+      if (!text) return;
+      const done = function () {
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copiado!';
+        setTimeout(function () { copyBtn.textContent = original; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, done) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignora falha silenciosa */ }
+      document.body.removeChild(tmp);
+      done();
+    }
+
+    formatBtn.addEventListener('click', doFormat);
+    clearBtn.addEventListener('click', function () {
+      input.value = '';
+      results.style.display = 'none';
+      input.focus();
+    });
+    copyBtn.addEventListener('click', copyToClipboard);
+    [caseSel, indentSel, commaSel].forEach(function (el) {
+      el.addEventListener('change', function () { if (output.value) doFormat(); });
+    });
+  }
+
+  return { render: render, format: format };
 })();
 </script>
 
@@ -1820,10 +2329,11 @@ const StatsXmlFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
+  { v: "1.6", desc: "Ícones da barra lateral trocados por SVGs monocromáticos (sem mais emoji colorido) e numerados. Nova funcionalidade Formatador SQL (inspirado no poorsql.com), logo abaixo do Safe Query." },
   { v: "1.5", desc: "Aba \"Início\" fixa na barra lateral. Atualização de Estatísticas ganhou um painel de opções da cláusula WITH (FULLSCAN, SAMPLE, RESAMPLE, PERSIST_SAMPLE_PERCENT, ALL/COLUMNS/INDEX, NORECOMPUTE, INCREMENTAL, MAXDOP, AUTO_DROP)." },
   { v: "1.4", desc: "Ícone do app (favicon), opção de tema claro/escuro, e nova funcionalidade Atualização de Estatísticas (lê o XML do plano de execução e gera o script de UPDATE STATISTICS priorizado)." },
   { v: "1.3", desc: "Adicionada a funcionalidade Estatísticas de Execução (interpreta a saída de SET STATISTICS IO/TIME ON: leituras lógicas por tabela e tempos totais de CPU/decorrido)." },
@@ -1843,10 +2353,11 @@ const CHANGELOG = [
    ========================================================================= */
 
 const FEATURES = [
-  { id: "sq-analyzer", icon: "🛡️", name: "Safe Query", render: SafeQueryFeature.render },
-  { id: "password-generator", icon: "🔑", name: "Gerador de Senhas", render: PasswordGeneratorFeature.render },
-  { id: "exec-stats", icon: "📊", name: "Estatísticas de Execução", render: StatsFeature.render },
-  { id: "stats-update", icon: "🧮", name: "Atualização de Estatísticas", render: StatsXmlFeature.render }
+  { id: "sq-analyzer", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>', name: "Safe Query", render: SafeQueryFeature.render },
+  { id: "sql-formatter", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>', name: "Formatador SQL", render: SqlFormatterFeature.render },
+  { id: "password-generator", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>', name: "Gerador de Senhas", render: PasswordGeneratorFeature.render },
+  { id: "exec-stats", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>', name: "Estatísticas de Execução", render: StatsFeature.render },
+  { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Atualização de Estatísticas", render: StatsXmlFeature.render }
 ];
 
 /* ---------------------------- Motor do app ---------------------------- */
@@ -1875,11 +2386,11 @@ function renderSidebar() {
     return;
   }
 
-  FEATURES.forEach(function (feature) {
+  FEATURES.forEach(function (feature, idx) {
     const btn = document.createElement("button");
     btn.className = "feature-btn";
     btn.dataset.id = feature.id;
-    btn.innerHTML = '<span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
+    btn.innerHTML = '<span class="num">' + (idx + 1) + '</span><span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
     btn.addEventListener("click", function () {
       selectFeature(feature.id);
     });
