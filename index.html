@@ -179,6 +179,41 @@
   }
   .feature-btn.active .num{ color: inherit; opacity: .75; }
 
+  /* Grupos expansíveis na barra lateral (ex.: "Query", "Statistics") */
+  .nav-group{ margin-bottom: 2px; }
+  .group-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    text-align:left;
+    background:transparent;
+    border:none;
+    color: var(--text-dim);
+    padding:9px 10px;
+    border-radius:8px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .group-header:hover{ background: var(--bg-elev-2); color: var(--text); }
+  .group-header .chevron{
+    width:14px; height:14px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-dim);
+    transition: transform .15s;
+  }
+  .group-header .chevron svg{ width:14px; height:14px; display:block; }
+  .nav-group.expanded > .group-header .chevron{ transform: rotate(90deg); }
+  .group-items{
+    display:none;
+    padding-left: 10px;
+    margin-top: 2px;
+  }
+  .nav-group.expanded > .group-items{ display:block; }
+
   .empty-sidebar{
     margin: 10px 8px;
     padding: 14px 12px;
@@ -450,7 +485,17 @@
      Escopado dentro de #feature-sqlfmt, mesmo padrão de isolamento das
      demais funcionalidades.
      ===================================================================== */
-  #feature-sqlfmt{ --radius: 8px; --radius-lg: 12px; max-width: 1000px; }
+  #feature-sqlfmt{ --radius: 8px; --radius-lg: 12px; max-width: 1280px; }
+
+  #feature-sqlfmt .sqlfmt-columns{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  #feature-sqlfmt .sqlfmt-col{
+    flex: 1 1 0;
+    min-width: 280px;
+  }
 
   #feature-sqlfmt .editor-label {
     font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
@@ -527,8 +572,6 @@
     transition: color .15s, border-color .15s;
   }
   #feature-sqlfmt .btn-ghost:hover { color: var(--text); background: var(--bg-elev-2); }
-
-  #feature-sqlfmt #sqlfmt-results { margin-top: 26px; }
 
   /* =====================================================================
      Funcionalidade: Gerador de Senhas
@@ -799,7 +842,7 @@
   <div id="layout">
     <div id="sidebar">
       <button class="feature-btn home-btn active" id="home-nav-btn">
-        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>Início</span>
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>Home</span>
       </button>
       <h2>Funcionalidades</h2>
       <div id="feature-list"></div>
@@ -1468,12 +1511,23 @@ const SqlFormatterFeature = (function () {
 
   function render(container) {
     container.innerHTML =
-      '<h1>Formatador SQL</h1>' +
+      '<h1>SQL Formatter</h1>' +
       '<p class="subtitle">Cole uma consulta T-SQL e receba ela formatada, com indentação e quebras de linha consistentes — inspirado no poorsql.com. Tudo roda localmente no navegador.</p>' +
       '<div id="feature-sqlfmt">' +
-        '<div class="editor-label">Consulta original</div>' +
-        '<div class="editor-wrap">' +
-          '<textarea id="sqlfmt-input" spellcheck="false" placeholder="Cole aqui a consulta SQL que deseja formatar..."></textarea>' +
+
+        '<div class="sqlfmt-columns">' +
+          '<div class="sqlfmt-col">' +
+            '<div class="editor-label">Consulta original</div>' +
+            '<div class="editor-wrap">' +
+              '<textarea id="sqlfmt-input" spellcheck="false" placeholder="Cole aqui a consulta SQL que deseja formatar..."></textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sqlfmt-col">' +
+            '<div class="editor-label">Resultado</div>' +
+            '<div class="editor-wrap">' +
+              '<textarea id="sqlfmt-output" spellcheck="false" readonly placeholder="O resultado formatado aparece aqui..."></textarea>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
 
         '<div class="sqlfmt-opts">' +
@@ -1505,31 +1559,20 @@ const SqlFormatterFeature = (function () {
         '<div class="actions">' +
           '<button class="btn-primary" id="sqlfmt-btn-format">Formatar</button>' +
           '<button class="btn-ghost" id="sqlfmt-btn-clear">Limpar</button>' +
+          '<button class="btn-ghost" id="sqlfmt-btn-copy">Copiar resultado</button>' +
           '<span class="hint">Nada é enviado pela rede — a formatação acontece aqui no navegador.</span>' +
         '</div>' +
 
-        '<div id="sqlfmt-results">' +
-          '<div class="editor-label">Resultado</div>' +
-          '<div class="editor-wrap">' +
-            '<textarea id="sqlfmt-output" spellcheck="false" readonly></textarea>' +
-          '</div>' +
-          '<div class="actions">' +
-            '<button class="btn-ghost" id="sqlfmt-btn-copy">Copiar</button>' +
-          '</div>' +
-        '</div>' +
       '</div>';
 
     const input = container.querySelector('#sqlfmt-input');
     const output = container.querySelector('#sqlfmt-output');
-    const results = container.querySelector('#sqlfmt-results');
     const caseSel = container.querySelector('#sqlfmt-case');
     const indentSel = container.querySelector('#sqlfmt-indent');
     const commaSel = container.querySelector('#sqlfmt-comma');
     const formatBtn = container.querySelector('#sqlfmt-btn-format');
     const clearBtn = container.querySelector('#sqlfmt-btn-clear');
     const copyBtn = container.querySelector('#sqlfmt-btn-copy');
-
-    results.style.display = 'none';
 
     function currentOpts() {
       const indentRaw = indentSel.value;
@@ -1542,9 +1585,8 @@ const SqlFormatterFeature = (function () {
 
     function doFormat() {
       const sql = input.value;
-      if (!sql || !sql.trim()) { results.style.display = 'none'; return; }
+      if (!sql || !sql.trim()) { output.value = ''; return; }
       output.value = format(sql, currentOpts());
-      results.style.display = 'block';
     }
 
     function copyToClipboard() {
@@ -1576,7 +1618,7 @@ const SqlFormatterFeature = (function () {
     formatBtn.addEventListener('click', doFormat);
     clearBtn.addEventListener('click', function () {
       input.value = '';
-      results.style.display = 'none';
+      output.value = '';
       input.focus();
     });
     copyBtn.addEventListener('click', copyToClipboard);
@@ -1662,7 +1704,7 @@ const PasswordGeneratorFeature = (function () {
 
   function render(container) {
     container.innerHTML =
-      '<h1>Gerador de Senhas</h1>' +
+      '<h1>Password Generator</h1>' +
       '<p class="subtitle">Crie senhas fortes aleatórias. Tudo é gerado localmente no navegador — nada é enviado pela rede.</p>' +
       '<div id="feature-pwgen">' +
         '<div class="pwgen-output-row">' +
@@ -1848,7 +1890,7 @@ const StatsFeature = (function () {
 
   function render(container) {
     container.innerHTML =
-      '<h1>Estatísticas de Execução</h1>' +
+      '<h1>Execution Statistics</h1>' +
       '<p class="subtitle">Cole a saída de SET STATISTICS IO ON / SET STATISTICS TIME ON (português ou inglês, um ou vários blocos) para ver leituras lógicas por tabela e os tempos totais.</p>' +
       '<div id="feature-stats">' +
         '<div class="editor-label">Saída do SSMS / sqlcmd</div>' +
@@ -2099,7 +2141,7 @@ const StatsXmlFeature = (function () {
 
   function render(container) {
     container.innerHTML =
-      '<h1>Atualização de Estatísticas</h1>' +
+      '<h1>Update Statistics</h1>' +
       '<p class="subtitle">Cole o XML do plano de execução (ou só o trecho &lt;OptimizerStatsUsage&gt;) para ver quais tabelas precisam de UPDATE STATISTICS com mais urgência e gerar o script.</p>' +
       '<div id="feature-statsxml">' +
         '<div class="editor-label">XML do plano de execução</div>' +
@@ -2329,10 +2371,11 @@ const StatsXmlFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.7";
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
+  { v: "1.7", desc: "Nomes das ferramentas em inglês (SQL Formatter, Password Generator, Execution Statistics, Update Statistics; aba \"Início\" virou \"Home\"). Barra lateral agora agrupa Safe Query + SQL Formatter em \"Query\" e as duas estatísticas em \"Statistics\", cada grupo expansível. SQL Formatter ganhou layout em duas colunas (consulta e resultado lado a lado)." },
   { v: "1.6", desc: "Ícones da barra lateral trocados por SVGs monocromáticos (sem mais emoji colorido) e numerados. Nova funcionalidade Formatador SQL (inspirado no poorsql.com), logo abaixo do Safe Query." },
   { v: "1.5", desc: "Aba \"Início\" fixa na barra lateral. Atualização de Estatísticas ganhou um painel de opções da cláusula WITH (FULLSCAN, SAMPLE, RESAMPLE, PERSIST_SAMPLE_PERCENT, ALL/COLUMNS/INDEX, NORECOMPUTE, INCREMENTAL, MAXDOP, AUTO_DROP)." },
   { v: "1.4", desc: "Ícone do app (favicon), opção de tema claro/escuro, e nova funcionalidade Atualização de Estatísticas (lê o XML do plano de execução e gera o script de UPDATE STATISTICS priorizado)." },
@@ -2354,11 +2397,24 @@ const CHANGELOG = [
 
 const FEATURES = [
   { id: "sq-analyzer", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>', name: "Safe Query", render: SafeQueryFeature.render },
-  { id: "sql-formatter", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>', name: "Formatador SQL", render: SqlFormatterFeature.render },
-  { id: "password-generator", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>', name: "Gerador de Senhas", render: PasswordGeneratorFeature.render },
-  { id: "exec-stats", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>', name: "Estatísticas de Execução", render: StatsFeature.render },
-  { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Atualização de Estatísticas", render: StatsXmlFeature.render }
+  { id: "sql-formatter", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>', name: "SQL Formatter", render: SqlFormatterFeature.render },
+  { id: "password-generator", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>', name: "Password Generator", render: PasswordGeneratorFeature.render },
+  { id: "exec-stats", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>', name: "Execution Statistics", render: StatsFeature.render },
+  { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Update Statistics", render: StatsXmlFeature.render }
 ];
+
+/* SIDEBAR_NAV — organiza os ids de FEATURES em grupos expansíveis na
+   barra lateral. Um item do tipo "group" vira uma seção que o usuário
+   expande/recolhe; um item do tipo "item" fica solto, no mesmo nível
+   dos cabeçalhos de grupo. A numeração (1, 2, 3...) é sequencial e
+   ignora os cabeçalhos de grupo — só conta ferramentas de verdade. */
+const SIDEBAR_NAV = [
+  { type: "group", id: "grp-query", name: "Query", items: ["sq-analyzer", "sql-formatter"] },
+  { type: "item", id: "password-generator" },
+  { type: "group", id: "grp-statistics", name: "Statistics", items: ["exec-stats", "stats-update"] }
+];
+
+const CHEVRON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
 
 /* ---------------------------- Motor do app ---------------------------- */
 
@@ -2386,15 +2442,47 @@ function renderSidebar() {
     return;
   }
 
-  FEATURES.forEach(function (feature, idx) {
+  let num = 0;
+
+  function buildFeatureBtn(feature) {
+    num++;
     const btn = document.createElement("button");
     btn.className = "feature-btn";
     btn.dataset.id = feature.id;
-    btn.innerHTML = '<span class="num">' + (idx + 1) + '</span><span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
+    btn.innerHTML = '<span class="num">' + num + '</span><span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
     btn.addEventListener("click", function () {
       selectFeature(feature.id);
     });
-    list.appendChild(btn);
+    return btn;
+  }
+
+  SIDEBAR_NAV.forEach(function (entry) {
+    if (entry.type === "group") {
+      const groupWrap = document.createElement("div");
+      groupWrap.className = "nav-group";
+      groupWrap.dataset.groupId = entry.id;
+
+      const header = document.createElement("button");
+      header.className = "group-header";
+      header.innerHTML = '<span class="chevron">' + CHEVRON_SVG + '</span><span>' + entry.name + '</span>';
+      header.addEventListener("click", function () {
+        groupWrap.classList.toggle("expanded");
+      });
+      groupWrap.appendChild(header);
+
+      const itemsWrap = document.createElement("div");
+      itemsWrap.className = "group-items";
+      entry.items.forEach(function (fid) {
+        const feature = FEATURES.find(function (f) { return f.id === fid; });
+        if (feature) itemsWrap.appendChild(buildFeatureBtn(feature));
+      });
+      groupWrap.appendChild(itemsWrap);
+
+      list.appendChild(groupWrap);
+    } else {
+      const feature = FEATURES.find(function (f) { return f.id === entry.id; });
+      if (feature) list.appendChild(buildFeatureBtn(feature));
+    }
   });
 }
 
@@ -2442,6 +2530,15 @@ function selectFeature(id) {
   document.querySelectorAll(".feature-btn").forEach(function (b) {
     b.classList.toggle("active", b.dataset.id === id);
   });
+  document.getElementById("home-nav-btn").classList.remove("active");
+
+  // Garante que o grupo que contém a ferramenta selecionada esteja expandido.
+  const groupEntry = SIDEBAR_NAV.find(function (e) { return e.type === "group" && e.items.indexOf(id) !== -1; });
+  if (groupEntry) {
+    const groupEl = document.querySelector('.nav-group[data-group-id="' + groupEntry.id + '"]');
+    if (groupEl) groupEl.classList.add("expanded");
+  }
+
   const feature = FEATURES.find(function (f) { return f.id === id; });
   const content = document.getElementById("main-content");
   content.innerHTML = "";
