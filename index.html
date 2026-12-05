@@ -1096,6 +1096,202 @@
   #feature-blocking-rt .blk-copy-msg { font-size: 12.5px; }
   #feature-blocking-rt .blk-copy-msg.ok { color: var(--ok-txt); }
   #feature-blocking-rt .blk-copy-msg.danger { color: var(--danger-txt); }
+
+  /* =====================================================================
+     Funcionalidade: Blocking Scenario Builder
+     Escopado dentro de #feature-blocking-builder, mesmo padrão de
+     isolamento das demais funcionalidades. Reaproveita .actions,
+     .btn-primary, .btn-ghost, .hint, .blk-error, .blk-divider,
+     .blk-canvas-wrap e .blk-copy-msg no mesmo estilo da outra
+     funcionalidade de bloqueio (cada uma com seu próprio escopo).
+     ===================================================================== */
+  #feature-blocking-builder{ --radius: 8px; --radius-lg: 12px; max-width: 960px; }
+
+  #feature-blocking-builder .editor-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
+  }
+  #feature-blocking-builder .actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  #feature-blocking-builder .hint { font-size: 11.5px; color: var(--text-dim); }
+  #feature-blocking-builder .btn-primary {
+    padding: 10px 22px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    letter-spacing: -0.01em;
+  }
+  #feature-blocking-builder .btn-primary:hover { opacity: .88; }
+  #feature-blocking-builder .btn-primary:active { transform: scale(.97); }
+  #feature-blocking-builder .btn-ghost {
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  #feature-blocking-builder .btn-ghost:hover { color: var(--text); background: var(--bg-elev-2); }
+
+  #feature-blocking-builder .blk-divider { height: 1px; background: var(--border); margin: 24px 0; }
+  #feature-blocking-builder .blk-error {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-bdr);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--danger-txt);
+    line-height: 1.5;
+  }
+  #feature-blocking-builder .blk-canvas-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    padding: 12px;
+    overflow-x: auto;
+  }
+  #feature-blocking-builder .blk-canvas-wrap canvas { display: block; }
+  #feature-blocking-builder .blk-copy-msg { font-size: 12.5px; }
+  #feature-blocking-builder .blk-copy-msg.ok { color: var(--ok-txt); }
+  #feature-blocking-builder .blk-copy-msg.danger { color: var(--danger-txt); }
+
+  #feature-blocking-builder .bb-linking-banner {
+    margin-top: 12px;
+    padding: 9px 14px;
+    background: var(--create-bg);
+    border: 1px solid var(--create-bdr);
+    border-radius: var(--radius);
+    font-size: 12.5px;
+    color: var(--create-txt);
+  }
+
+  #feature-blocking-builder .bb-board {
+    position: relative;
+    margin-top: 14px;
+    min-height: 460px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    overflow: auto;
+  }
+  #feature-blocking-builder .bb-empty {
+    position: absolute;
+    top: 16px; left: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-style: italic;
+    pointer-events: none;
+  }
+  #feature-blocking-builder .bb-edges {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  #feature-blocking-builder .bb-edge-line {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  #feature-blocking-builder .bb-edge-arrowhead {
+    fill: var(--accent);
+  }
+
+  #feature-blocking-builder .bb-box {
+    position: absolute;
+    width: 230px;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+    user-select: none;
+  }
+  #feature-blocking-builder .bb-box.linking {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-dim);
+  }
+  #feature-blocking-builder .bb-box-header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 8px 8px 10px;
+    border-bottom: 1px solid var(--border);
+    cursor: grab;
+  }
+  #feature-blocking-builder .bb-box-header-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--text-dim); flex-shrink: 0;
+  }
+  #feature-blocking-builder .bb-box-body {
+    padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #feature-blocking-builder .bb-row { display: flex; }
+  #feature-blocking-builder .bb-input {
+    width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 5px 7px;
+    font-family: inherit;
+  }
+  #feature-blocking-builder .bb-input:focus { outline: none; border-color: var(--accent); }
+  #feature-blocking-builder textarea.bb-input { resize: vertical; min-height: 40px; }
+  #feature-blocking-builder .bb-input-sessionid { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+  #feature-blocking-builder .bb-btn-delete {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border: none; background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1;
+  }
+  #feature-blocking-builder .bb-btn-delete:hover { color: var(--danger-txt); background: var(--danger-bg); }
+
+  #feature-blocking-builder .bb-box-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border);
+  }
+  #feature-blocking-builder .bb-btn-link {
+    padding: 5px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--accent);
+    font-size: 11.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  #feature-blocking-builder .bb-btn-link:hover { background: var(--bg-elev); }
+  #feature-blocking-builder .bb-blocked-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 4px 3px 8px;
+    max-width: 150px;
+  }
+  #feature-blocking-builder .bb-btn-unlink {
+    border: none; background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 10px;
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  #feature-blocking-builder .bb-btn-unlink:hover { color: var(--danger-txt); background: var(--danger-bg); }
 </style>
 </head>
 <body>
@@ -3832,6 +4028,467 @@ const BlockingFeature = (function () {
 
 <script>
 /* =========================================================================
+   Funcionalidade: Blocking Scenario Builder
+   Monta um cenário de bloqueio manualmente: adiciona sessões como caixinhas,
+   edita os campos de cada uma (sessão, query, status, wait) e liga uma à
+   outra com uma seta (= "esta sessão bloqueia aquela"). No final, gera a
+   MESMA imagem que o Live Blocking Monitor gera a partir da query real —
+   reaproveita BlockingFeature.drawBlockingImage() pra garantir que o
+   resultado sai sempre no mesmo padrão visual.
+
+   As posições (x/y) das caixinhas no "quadro" de montagem são só pra
+   organização da pessoa enquanto monta — a imagem final usa o mesmo
+   layout automático em colunas por nível que a outra funcionalidade usa,
+   não as posições livres do quadro.
+   ========================================================================= */
+const BlockingBuilderFeature = (function () {
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const BOX_DEFAULT_W = 230;
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Monta a lista ordenada (DFS, pai antes dos filhos, com "nivel" de
+  // profundidade) que BlockingFeature.drawBlockingImage espera receber —
+  // o mesmo formato que o parser da outra funcionalidade produz.
+  function buildOrderedRows(sessions, blockedByMap) {
+    const byUid = {};
+    sessions.forEach(function (s) { byUid[s.uid] = s; });
+
+    const hasValidBlocker = function (uid) { return !!(blockedByMap[uid] && byUid[blockedByMap[uid]]); };
+
+    const childrenMap = {};
+    Object.keys(blockedByMap).forEach(function (childUid) {
+      const blockerUid = blockedByMap[childUid];
+      if (!byUid[blockerUid] || !byUid[childUid]) return;
+      (childrenMap[blockerUid] = childrenMap[blockerUid] || []).push(childUid);
+    });
+
+    const roots = sessions.filter(function (s) { return !hasValidBlocker(s.uid); });
+    const rows = [];
+    const visited = {};
+
+    function visit(uid, nivel) {
+      if (visited[uid]) return;
+      visited[uid] = true;
+      const s = byUid[uid];
+      const blockerUid = hasValidBlocker(uid) ? blockedByMap[uid] : null;
+      const blockerSession = blockerUid ? byUid[blockerUid] : null;
+
+      rows.push({
+        sessionId: (s.sessionId || "").toString().trim() || ("#" + uid),
+        nivel: nivel,
+        isHeadBlocker: !blockerSession,
+        blockedBy: blockerSession ? blockerSession.sessionId : null,
+        statusSessao: s.statusSessao || "running",
+        isSleeping: /sleeping/i.test(s.statusSessao || ""),
+        waitType: (s.waitType || "").trim(),
+        waitResource: (s.waitResource || "").trim(),
+        comando: (s.comando || "").trim()
+      });
+
+      (childrenMap[uid] || []).forEach(function (childUid) { visit(childUid, nivel + 1); });
+    }
+
+    roots.forEach(function (s) { visit(s.uid, 0); });
+
+    const unreached = sessions.filter(function (s) { return !visited[s.uid]; });
+    if (unreached.length > 0) {
+      return { error: "Existe um ciclo de bloqueio entre as sessões (ex.: A bloqueia B e B bloqueia A). Remova uma das ligações antes de gerar a imagem." };
+    }
+
+    return { rows: rows };
+  }
+
+  function render(container) {
+    container.innerHTML =
+      '<h1>Blocking Scenario Builder</h1>' +
+      '<p class="subtitle">Monte um cenário de bloqueio na mão: adicione sessões, preencha sessão/query/status/wait de cada uma, ' +
+      'ligue uma sessão a outra com uma seta ("esta bloqueia aquela") e gere a imagem — no mesmo padrão visual do Live Blocking Monitor.</p>' +
+      '<div id="feature-blocking-builder">' +
+
+        '<div class="actions">' +
+          '<button class="btn-primary" id="bb-btn-add">+ Adicionar sessão</button>' +
+          '<button class="btn-ghost" id="bb-btn-clear">Limpar tudo</button>' +
+          '<span class="hint">Arraste pelo título pra reorganizar. Clique em "Bloqueia →" numa caixa e depois no título de outra pra ligar as duas.</span>' +
+        '</div>' +
+
+        '<div class="bb-linking-banner" id="bb-linking-banner" style="display:none"></div>' +
+
+        '<div class="bb-board" id="bb-board">' +
+          '<svg class="bb-edges" id="bb-edges"><g id="bb-edges-group"></g></svg>' +
+          '<div class="bb-empty" id="bb-empty">Nenhuma sessão ainda. Clique em "+ Adicionar sessão" pra começar.</div>' +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<button class="btn-primary" id="bb-btn-generate">Gerar imagem</button>' +
+        '</div>' +
+        '<div class="blk-error" id="bb-error" style="display:none"></div>' +
+
+        '<div class="blk-result" id="bb-result" style="display:none">' +
+          '<div class="blk-divider"></div>' +
+          '<div class="editor-label">Resultado</div>' +
+          '<div class="blk-canvas-wrap"><canvas id="bb-canvas"></canvas></div>' +
+          '<div class="actions">' +
+            '<button class="btn-primary" id="bb-btn-copy-image">Copiar imagem</button>' +
+            '<button class="btn-ghost" id="bb-btn-download">Baixar PNG</button>' +
+            '<span class="blk-copy-msg" id="bb-copy-msg"></span>' +
+          '</div>' +
+        '</div>' +
+
+      '</div>';
+
+    const board = container.querySelector('#bb-board');
+    const emptyHint = container.querySelector('#bb-empty');
+    const edgesGroup = container.querySelector('#bb-edges-group');
+    const linkingBanner = container.querySelector('#bb-linking-banner');
+    const addBtn = container.querySelector('#bb-btn-add');
+    const clearBtn = container.querySelector('#bb-btn-clear');
+    const generateBtn = container.querySelector('#bb-btn-generate');
+    const errorEl = container.querySelector('#bb-error');
+    const resultEl = container.querySelector('#bb-result');
+    const canvas = container.querySelector('#bb-canvas');
+    const copyImageBtn = container.querySelector('#bb-btn-copy-image');
+    const downloadBtn = container.querySelector('#bb-btn-download');
+    const copyMsgEl = container.querySelector('#bb-copy-msg');
+
+    let sessions = [];          // { uid, sessionId, comando, statusSessao, waitType, waitResource, x, y }
+    let blockedByMap = {};      // childUid -> blockerUid
+    let boxElements = {};       // uid -> DOM element
+    let nextUid = 1;
+    let addCount = 0;
+    let linkingFromUid = null;
+    let lastRows = null;
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+      resultEl.style.display = 'none';
+    }
+
+    function updateEmptyHint() {
+      emptyHint.style.display = sessions.length === 0 ? 'block' : 'none';
+    }
+
+    function redrawEdges() {
+      while (edgesGroup.firstChild) edgesGroup.removeChild(edgesGroup.firstChild);
+      Object.keys(blockedByMap).forEach(function (childUid) {
+        const blockerUid = blockedByMap[childUid];
+        const elA = boxElements[blockerUid], elB = boxElements[childUid];
+        if (!elA || !elB) return;
+        const ax = elA.offsetLeft + elA.offsetWidth / 2, ay = elA.offsetTop + 18;
+        const bx = elB.offsetLeft + elB.offsetWidth / 2, by = elB.offsetTop + 18;
+        const line = document.createElementNS(SVG_NS, 'line');
+        line.setAttribute('x1', ax); line.setAttribute('y1', ay);
+        line.setAttribute('x2', bx); line.setAttribute('y2', by);
+        line.setAttribute('class', 'bb-edge-line');
+        line.setAttribute('marker-end', 'url(#bb-arrowhead)');
+        edgesGroup.appendChild(line);
+      });
+    }
+
+    function updateLinkingUI() {
+      Object.keys(boxElements).forEach(function (uid) {
+        boxElements[uid].classList.toggle('linking', String(uid) === String(linkingFromUid));
+        const linkBtn = boxElements[uid].querySelector('.bb-btn-link');
+        if (linkBtn) linkBtn.textContent = (String(uid) === String(linkingFromUid)) ? 'Cancelar' : 'Bloqueia →';
+      });
+      if (linkingFromUid === null) {
+        linkingBanner.style.display = 'none';
+      } else {
+        const s = sessions.find(function (x) { return x.uid === linkingFromUid; });
+        linkingBanner.style.display = 'block';
+        linkingBanner.textContent = 'Clique no título de outra sessão para dizer que "' + (s ? s.sessionId : '?') + '" bloqueia ela.';
+      }
+    }
+
+    function updateBlockedByTag(uid) {
+      const el = boxElements[uid];
+      if (!el) return;
+      const tag = el.querySelector('.bb-blocked-tag');
+      const blockerUid = blockedByMap[uid];
+      const blockerSession = blockerUid ? sessions.find(function (x) { return x.uid === blockerUid; }) : null;
+      if (blockerSession) {
+        tag.style.display = 'inline-flex';
+        tag.innerHTML = '';
+        const span = document.createElement('span');
+        span.textContent = 'Bloqueada por ' + blockerSession.sessionId;
+        const x = document.createElement('button');
+        x.className = 'bb-btn-unlink';
+        x.textContent = '✕';
+        x.title = 'Remover esta ligação';
+        x.addEventListener('click', function (e) {
+          e.stopPropagation();
+          delete blockedByMap[uid];
+          updateBlockedByTag(uid);
+          redrawEdges();
+        });
+        tag.appendChild(span);
+        tag.appendChild(x);
+      } else {
+        tag.style.display = 'none';
+      }
+    }
+
+    function deleteSession(uid) {
+      sessions = sessions.filter(function (s) { return s.uid !== uid; });
+      delete blockedByMap[uid];
+      Object.keys(blockedByMap).forEach(function (childUid) {
+        if (blockedByMap[childUid] === uid) {
+          delete blockedByMap[childUid];
+          updateBlockedByTag(childUid);
+        }
+      });
+      const el = boxElements[uid];
+      if (el) el.remove();
+      delete boxElements[uid];
+      if (linkingFromUid === uid) { linkingFromUid = null; updateLinkingUI(); }
+      updateEmptyHint();
+      redrawEdges();
+    }
+
+    function createBoxElement(s) {
+      const el = document.createElement('div');
+      el.className = 'bb-box';
+      el.style.left = s.x + 'px';
+      el.style.top = s.y + 'px';
+      el.innerHTML =
+        '<div class="bb-box-header">' +
+          '<span class="bb-box-header-label">Sessão</span>' +
+          '<input type="text" class="bb-input bb-input-sessionid" spellcheck="false">' +
+          '<button class="bb-btn-delete" title="Remover sessão">✕</button>' +
+        '</div>' +
+        '<div class="bb-box-body">' +
+          '<textarea class="bb-input bb-input-comando" rows="2" placeholder="Query / comando..."></textarea>' +
+          '<div class="bb-row">' +
+            '<select class="bb-input bb-input-status">' +
+              '<option value="running">Executando</option>' +
+              '<option value="sleeping">Sleeping</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="bb-row">' +
+            '<input type="text" class="bb-input bb-input-waittype" placeholder="Wait type (ex: LCK_M_X)">' +
+          '</div>' +
+          '<div class="bb-row">' +
+            '<input type="text" class="bb-input bb-input-waitresource" placeholder="Wait resource">' +
+          '</div>' +
+        '</div>' +
+        '<div class="bb-box-footer">' +
+          '<button class="bb-btn-link">Bloqueia →</button>' +
+          '<span class="bb-blocked-tag" style="display:none"></span>' +
+        '</div>';
+
+      const sessionIdInput = el.querySelector('.bb-input-sessionid');
+      const comandoInput = el.querySelector('.bb-input-comando');
+      const statusInput = el.querySelector('.bb-input-status');
+      const waitTypeInput = el.querySelector('.bb-input-waittype');
+      const waitResourceInput = el.querySelector('.bb-input-waitresource');
+      const deleteBtn = el.querySelector('.bb-btn-delete');
+      const linkBtn = el.querySelector('.bb-btn-link');
+      const header = el.querySelector('.bb-box-header');
+
+      sessionIdInput.value = s.sessionId;
+      comandoInput.value = s.comando;
+      statusInput.value = s.statusSessao;
+      waitTypeInput.value = s.waitType;
+      waitResourceInput.value = s.waitResource;
+
+      sessionIdInput.addEventListener('input', function () { s.sessionId = sessionIdInput.value; updateAllBlockedByTags(); });
+      comandoInput.addEventListener('input', function () { s.comando = comandoInput.value; });
+      statusInput.addEventListener('change', function () { s.statusSessao = statusInput.value; });
+      waitTypeInput.addEventListener('input', function () { s.waitType = waitTypeInput.value; });
+      waitResourceInput.addEventListener('input', function () { s.waitResource = waitResourceInput.value; });
+
+      deleteBtn.addEventListener('click', function () { deleteSession(s.uid); });
+
+      linkBtn.addEventListener('click', function () {
+        linkingFromUid = (linkingFromUid === s.uid) ? null : s.uid;
+        updateLinkingUI();
+      });
+
+      header.addEventListener('click', function (e) {
+        if (e.target.closest('input, button')) return;
+        if (linkingFromUid !== null && linkingFromUid !== s.uid) {
+          blockedByMap[s.uid] = linkingFromUid;
+          linkingFromUid = null;
+          updateLinkingUI();
+          updateBlockedByTag(s.uid);
+          redrawEdges();
+        }
+      });
+
+      header.addEventListener('mousedown', function (e) {
+        if (e.target.closest('input, button')) return;
+        e.preventDefault();
+        const startX = e.clientX, startY = e.clientY;
+        const origX = s.x, origY = s.y;
+        function onMove(e2) {
+          s.x = Math.max(0, origX + (e2.clientX - startX));
+          s.y = Math.max(0, origY + (e2.clientY - startY));
+          el.style.left = s.x + 'px';
+          el.style.top = s.y + 'px';
+          redrawEdges();
+        }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      return el;
+    }
+
+    function updateAllBlockedByTags() {
+      Object.keys(blockedByMap).forEach(function (childUid) { updateBlockedByTag(childUid); });
+    }
+
+    function addSession() {
+      const uid = nextUid++;
+      const col = addCount % 3, row = Math.floor(addCount / 3);
+      addCount++;
+      const s = {
+        uid: uid,
+        sessionId: String(50 + uid),
+        comando: '',
+        statusSessao: 'running',
+        waitType: '',
+        waitResource: '',
+        x: 16 + col * (BOX_DEFAULT_W + 24),
+        y: 16 + row * 210
+      };
+      sessions.push(s);
+      const el = createBoxElement(s);
+      boxElements[uid] = el;
+      board.appendChild(el);
+      updateEmptyHint();
+      redrawEdges();
+      return s;
+    }
+
+    addBtn.addEventListener('click', function () { addSession(); });
+
+    clearBtn.addEventListener('click', function () {
+      sessions = [];
+      blockedByMap = {};
+      Object.keys(boxElements).forEach(function (uid) { boxElements[uid].remove(); });
+      boxElements = {};
+      linkingFromUid = null;
+      updateLinkingUI();
+      updateEmptyHint();
+      redrawEdges();
+      errorEl.style.display = 'none';
+      resultEl.style.display = 'none';
+    });
+
+    generateBtn.addEventListener('click', function () {
+      errorEl.style.display = 'none';
+      copyMsgEl.textContent = '';
+      if (sessions.length === 0) {
+        showError('Adicione ao menos uma sessão antes de gerar a imagem.');
+        return;
+      }
+      const result = buildOrderedRows(sessions, blockedByMap);
+      if (result.error) {
+        showError(result.error);
+        return;
+      }
+      lastRows = result.rows;
+      BlockingFeature.drawBlockingImage(canvas, lastRows);
+      resultEl.style.display = 'block';
+    });
+
+    copyImageBtn.addEventListener('click', function () {
+      if (!lastRows || !canvas.toBlob) {
+        copyMsgEl.textContent = 'Nada para copiar ainda.';
+        copyMsgEl.className = 'blk-copy-msg danger';
+        return;
+      }
+      canvas.toBlob(function (blob) {
+        if (!blob) {
+          copyMsgEl.textContent = 'Não foi possível gerar a imagem.';
+          copyMsgEl.className = 'blk-copy-msg danger';
+          return;
+        }
+        if (navigator.clipboard && window.ClipboardItem) {
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function () {
+            copyMsgEl.textContent = 'Imagem copiada!';
+            copyMsgEl.className = 'blk-copy-msg ok';
+          }).catch(function () {
+            copyMsgEl.textContent = 'Seu navegador não permitiu copiar a imagem — use "Baixar PNG".';
+            copyMsgEl.className = 'blk-copy-msg danger';
+          });
+        } else {
+          copyMsgEl.textContent = 'Este navegador não suporta copiar imagem — use "Baixar PNG".';
+          copyMsgEl.className = 'blk-copy-msg danger';
+        }
+      }, 'image/png');
+    });
+
+    downloadBtn.addEventListener('click', function () {
+      if (!lastRows) return;
+      const a = document.createElement('a');
+      a.download = 'cenario-bloqueio.png';
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+
+    // marcador da seta (uma vez só)
+    const marker = document.createElementNS(SVG_NS, 'marker');
+    marker.setAttribute('id', 'bb-arrowhead');
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '7');
+    marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    const markerPath = document.createElementNS(SVG_NS, 'path');
+    markerPath.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+    markerPath.setAttribute('class', 'bb-edge-arrowhead');
+    marker.appendChild(markerPath);
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    defs.appendChild(marker);
+    container.querySelector('#bb-edges').insertBefore(defs, edgesGroup);
+
+    updateEmptyHint();
+
+    // começa com duas sessões de exemplo já ligadas, pra ficar óbvio como usar
+    const s1 = addSession();
+    s1.comando = 'UPDATE Pedidos SET status = 1 WHERE id = 10';
+    s1.statusSessao = 'sleeping';
+    const el1 = boxElements[s1.uid];
+    el1.querySelector('.bb-input-comando').value = s1.comando;
+    el1.querySelector('.bb-input-status').value = s1.statusSessao;
+
+    const s2 = addSession();
+    s2.comando = 'SELECT * FROM Pedidos WHERE id = 10';
+    s2.waitType = 'LCK_M_X';
+    s2.waitResource = 'KEY: 5:72057594037927936';
+    const el2 = boxElements[s2.uid];
+    el2.querySelector('.bb-input-comando').value = s2.comando;
+    el2.querySelector('.bb-input-waittype').value = s2.waitType;
+    el2.querySelector('.bb-input-waitresource').value = s2.waitResource;
+
+    blockedByMap[s2.uid] = s1.uid;
+    updateBlockedByTag(s2.uid);
+    redrawEdges();
+  }
+
+  return {
+    render: render,
+    buildOrderedRows: buildOrderedRows
+  };
+})();
+</script>
+
+<script>
+/* =========================================================================
    DBA TOOLS — configuração central
    =========================================================================
    Para lançar uma nova versão:
@@ -3840,7 +4497,7 @@ const BlockingFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "2.3";
+const APP_VERSION = "2.4";
 
 // Quantas linhas do histórico de versões aparecem de cara na Home antes
 // de precisar clicar em "ver versões mais antigas".
@@ -3848,6 +4505,7 @@ const CHANGELOG_PAGE_SIZE = 10;
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
+  { v: "2.4", date: "05/12/2026", desc: "Nova funcionalidade Blocking Scenario Builder: monte um cenário de bloqueio na mão, sem precisar rodar nada no SSMS — adicione sessões como caixinhas, preencha sessão/query/status/wait de cada uma, ligue uma à outra com uma seta e gere a imagem, no mesmo padrão visual do Live Blocking Monitor." },
   { v: "2.3", date: "05/12/2026", desc: "Correção visual no Live Blocking Monitor: a seta que entra num cartão bloqueado agora encosta sempre no cabeçalho colorido, não mais no meio do cartão — antes ela podia cair em cima do ícone de cadeado, parecendo uma seta quebrada/duplicada." },
   { v: "2.2", date: "05/12/2026", desc: "Imagem do Live Blocking Monitor redesenhada: cartões por sessão em colunas (um nível de bloqueio por coluna) ligados por setas — verde sólida quando quem bloqueia está executando, vermelha tracejada quando é um bloqueio em cadeia — com cadeado aberto/fechado, status e wait_resource. Removidos o título, o \"gerado em\" e o rodapé da imagem; legenda menor." },
   { v: "2.1", date: "05/12/2026", desc: "Nova aba Blocking, com a funcionalidade Live Blocking Monitor: copie a query de bloqueios pronta, rode no SSMS, cole o retorno e gere uma imagem mostrando quem bloqueou quem — com destaque para sessões \"sleeping\" e o wait_resource de cada bloqueio. A imagem pode ser copiada ou baixada como PNG." },
@@ -3881,7 +4539,8 @@ const FEATURES = [
   { id: "exec-stats", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>', name: "Execution Statistics", render: StatsFeature.render },
   { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Update Statistics", render: StatsXmlFeature.render },
   { id: "audio-transcribe", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>', name: "Audio Transcription", render: AudioTranscribeFeature.render },
-  { id: "blocking-live", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>', name: "Live Blocking Monitor", render: BlockingFeature.render }
+  { id: "blocking-live", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>', name: "Live Blocking Monitor", render: BlockingFeature.render },
+  { id: "blocking-builder", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>', name: "Blocking Scenario Builder", render: BlockingBuilderFeature.render }
 ];
 
 /* SIDEBAR_NAV — organiza os ids de FEATURES em grupos expansíveis na
@@ -3891,7 +4550,7 @@ const FEATURES = [
 const SIDEBAR_NAV = [
   { type: "group", id: "grp-query", name: "Query", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>', items: ["sq-analyzer", "sql-formatter"] },
   { type: "group", id: "grp-statistics", name: "Statistics", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>', items: ["exec-stats", "stats-update"] },
-  { type: "group", id: "grp-blocking", name: "Blocking", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>', items: ["blocking-live"] },
+  { type: "group", id: "grp-blocking", name: "Blocking", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>', items: ["blocking-live", "blocking-builder"] },
   { type: "item", id: "password-generator" },
   { type: "item", id: "audio-transcribe" }
 ];
