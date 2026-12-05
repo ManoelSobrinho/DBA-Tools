@@ -172,12 +172,6 @@
   }
   .feature-btn .icon svg{ width:16px; height:16px; display:block; }
   .feature-btn.active .icon{ color: inherit; }
-  .feature-btn .num{
-    width:14px; flex-shrink:0; text-align:center;
-    font-size:11px; font-weight:600; color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
-  }
-  .feature-btn.active .num{ color: inherit; opacity: .75; }
 
   /* Grupos expansíveis na barra lateral (ex.: "Query", "Statistics") */
   .nav-group{ margin-bottom: 2px; }
@@ -206,6 +200,12 @@
     transition: transform .15s;
   }
   .group-header .chevron svg{ width:14px; height:14px; display:block; }
+  .group-header .icon{
+    width:16px; height:16px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--icon-color);
+  }
+  .group-header .icon svg{ width:15px; height:15px; display:block; }
   .nav-group.expanded > .group-header .chevron{ transform: rotate(90deg); }
   .group-items{
     display:none;
@@ -260,7 +260,7 @@
 
   .changelog{
     margin-top: 30px;
-    max-width: 640px;
+    max-width: 720px;
   }
   .changelog h3{
     font-size:12px;
@@ -281,9 +281,28 @@
     color: var(--accent);
     font-weight:600;
     flex-shrink:0;
-    width:48px;
+    width:40px;
+  }
+  .changelog-entry .date{
+    color: var(--text-dim);
+    flex-shrink:0;
+    width:76px;
+    font-variant-numeric: tabular-nums;
   }
   .changelog-entry .desc{ color: var(--text-dim); }
+
+  .changelog-more{
+    margin-top: 14px;
+    padding: 9px 16px;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .changelog-more:hover{ color: var(--text); background: var(--bg-elev-2); }
 
   #footer{
     flex-shrink:0;
@@ -825,6 +844,119 @@
     background: var(--bg); border:1px dashed var(--border); border-radius:8px;
     padding:10px 12px;
   }
+
+  /* =====================================================================
+     Funcionalidade: Audio Transcription
+     Escopado dentro de #feature-transcribe, mesmo padrão de isolamento
+     das demais funcionalidades.
+     ===================================================================== */
+  #feature-transcribe{ --radius: 8px; --radius-lg: 12px; max-width: 800px; }
+
+  #feature-transcribe .transcribe-unsupported{
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-bdr);
+    color: var(--danger-txt);
+    border-radius: var(--radius-lg);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  #feature-transcribe .transcribe-controls{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  #feature-transcribe .btn-primary{
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s, background .15s;
+  }
+  #feature-transcribe .btn-primary:hover{ opacity: .88; }
+  #feature-transcribe .btn-primary:disabled{ opacity: .4; cursor: not-allowed; }
+  #feature-transcribe .btn-primary .icon{ width: 16px; height: 16px; display:flex; }
+  #feature-transcribe .btn-primary .icon svg{ width: 16px; height: 16px; display: block; }
+  #feature-transcribe .btn-primary.recording{ background: var(--danger-txt); }
+
+  #feature-transcribe .transcribe-status{
+    font-size: 13px; font-weight: 600; color: var(--text-dim);
+  }
+  #feature-transcribe .transcribe-status.ok{ color: var(--ok-txt); }
+  #feature-transcribe .transcribe-status.danger{ color: var(--danger-txt); }
+
+  #feature-transcribe .transcribe-pause-field{
+    display: flex; flex-direction: column; gap: 6px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--text-dim);
+    margin-left: auto;
+  }
+  #feature-transcribe .transcribe-pause-field select{
+    font-family: inherit;
+    font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: normal;
+    color: var(--text);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  #feature-transcribe .transcribe-pause-field select:focus{ outline: none; border-color: var(--accent); }
+  #feature-transcribe .transcribe-pause-field select:disabled{ opacity: .5; cursor: not-allowed; }
+
+  #feature-transcribe .transcribe-interim{
+    min-height: 18px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-dim);
+  }
+
+  #feature-transcribe .editor-label{
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
+  }
+  #feature-transcribe .editor-wrap{
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-elev);
+    transition: border-color .15s;
+  }
+  #feature-transcribe .editor-wrap:focus-within{ border-color: var(--accent); }
+  #feature-transcribe textarea{
+    display: block; width: 100%;
+    min-height: 260px;
+    padding: 16px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--text);
+    background: transparent;
+    border: none; outline: none; resize: vertical;
+  }
+  #feature-transcribe textarea::placeholder{ color: var(--text-dim); opacity: .8; }
+
+  #feature-transcribe .actions{ display: flex; gap: 10px; margin-top: 14px; }
+  #feature-transcribe .btn-ghost{
+    padding: 10px 16px;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  #feature-transcribe .btn-ghost:hover{ color: var(--text); background: var(--bg-elev-2); }
 </style>
 </head>
 <body>
@@ -2363,6 +2495,228 @@ const StatsXmlFeature = (function () {
 
 <script>
 /* =========================================================================
+   Funcionalidade: Audio Transcription
+   Usa a Web Speech API do navegador (SpeechRecognition/webkitSpeechRecognition)
+   para transcrever fala em texto. IMPORTANTE — ao contrário das demais
+   funcionalidades deste app, esta ENVIA ÁUDIO PELA REDE: a transcrição é
+   feita por um serviço do navegador (ex.: servidores do Google no Chrome),
+   não localmente. Só funciona em navegadores com suporte (Chrome/Edge) e
+   pede permissão do microfone.
+   ========================================================================= */
+const AudioTranscribeFeature = (function () {
+
+  const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
+
+  function initState() { return { paragraphs: [""], lastResultAt: null }; }
+  function capitalizeFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  function appendResult(state, text, now, pauseMs) {
+    const trimmed = (text || "").trim();
+    if (!trimmed) return state;
+    const paragraphs = state.paragraphs.slice();
+    const gapExceeded = state.lastResultAt !== null && (now - state.lastResultAt) >= pauseMs;
+    if (gapExceeded || (paragraphs.length === 1 && paragraphs[0] === "")) {
+      if (paragraphs.length === 1 && paragraphs[0] === "") {
+        paragraphs[0] = capitalizeFirst(trimmed);
+      } else {
+        paragraphs.push(capitalizeFirst(trimmed));
+      }
+    } else {
+      const idx = paragraphs.length - 1;
+      paragraphs[idx] = paragraphs[idx] + " " + trimmed;
+    }
+    return { paragraphs: paragraphs, lastResultAt: now };
+  }
+
+  function toText(state) { return state.paragraphs.join("\n\n"); }
+
+  function render(container) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    container.innerHTML =
+      '<h1>Audio Transcription</h1>' +
+      '<p class="subtitle">Clique em Iniciar, fale, e o texto vai sendo transcrito e organizado em parágrafos automaticamente. ' +
+      'Diferente das outras ferramentas deste app, esta depende de internet: a transcrição é feita por um serviço de voz do ' +
+      'próprio navegador (não é um processamento 100% local). Funciona melhor no Chrome ou Edge, e pede permissão do microfone.</p>' +
+      '<div id="feature-transcribe">' +
+
+        (!SR ?
+          '<div class="transcribe-unsupported">Este navegador não tem suporte a reconhecimento de voz (Web Speech API). ' +
+          'Tente abrir este arquivo no Google Chrome ou no Microsoft Edge.</div>'
+        : '') +
+
+        '<div class="transcribe-controls">' +
+          '<button class="btn-primary" id="transcribe-btn-toggle"' + (!SR ? ' disabled' : '') + '>' +
+            '<span class="icon">' + MIC_SVG + '</span><span id="transcribe-btn-label">Iniciar gravação</span>' +
+          '</button>' +
+          '<div class="transcribe-status" id="transcribe-status">Pronto</div>' +
+          '<label class="sqlfmt-field transcribe-pause-field">' +
+            '<span>Pausa p/ novo parágrafo</span>' +
+            '<select id="transcribe-pause"' + (!SR ? ' disabled' : '') + '>' +
+              '<option value="2000">2 segundos</option>' +
+              '<option value="3000">3 segundos</option>' +
+              '<option value="5000" selected>5 segundos</option>' +
+              '<option value="8000">8 segundos</option>' +
+              '<option value="10000">10 segundos</option>' +
+            '</select>' +
+          '</label>' +
+        '</div>' +
+
+        '<div class="transcribe-interim" id="transcribe-interim"></div>' +
+
+        '<div class="editor-label">Transcrição</div>' +
+        '<div class="editor-wrap">' +
+          '<textarea id="transcribe-output" spellcheck="false" placeholder="O texto transcrito aparece aqui..."></textarea>' +
+        '</div>' +
+
+        '<div class="actions">' +
+          '<button class="btn-ghost" id="transcribe-btn-copy">Copiar</button>' +
+          '<button class="btn-ghost" id="transcribe-btn-clear">Limpar</button>' +
+        '</div>' +
+
+      '</div>';
+
+    const toggleBtn = container.querySelector('#transcribe-btn-toggle');
+    const btnLabel = container.querySelector('#transcribe-btn-label');
+    const statusEl = container.querySelector('#transcribe-status');
+    const pauseSel = container.querySelector('#transcribe-pause');
+    const interimEl = container.querySelector('#transcribe-interim');
+    const output = container.querySelector('#transcribe-output');
+    const copyBtn = container.querySelector('#transcribe-btn-copy');
+    const clearBtn = container.querySelector('#transcribe-btn-clear');
+
+    if (!SR) return; // nothing else to wire up — unsupported browser
+
+    let recognition = null;
+    let isRecording = false;
+    let manualStop = false;
+    let state = initState();
+
+    function pauseMs() { return Number(pauseSel.value) || 5000; }
+
+    function setStatus(text, kind) {
+      statusEl.textContent = text;
+      statusEl.className = 'transcribe-status' + (kind ? ' ' + kind : '');
+    }
+
+    function createRecognition() {
+      const r = new SR();
+      r.continuous = true;
+      r.interimResults = true;
+      r.lang = 'pt-BR';
+
+      r.onresult = function (event) {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          if (res.isFinal) {
+            state = appendResult(state, res[0].transcript, Date.now(), pauseMs());
+            output.value = toText(state);
+          } else {
+            interim += res[0].transcript;
+          }
+        }
+        interimEl.textContent = interim;
+      };
+
+      r.onerror = function (event) {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setStatus('Permissão de microfone negada', 'danger');
+          isRecording = false;
+          manualStop = true;
+          btnLabel.textContent = 'Iniciar gravação';
+          toggleBtn.classList.remove('recording');
+        } else if (event.error === 'no-speech') {
+          // silêncio — a API encerra sozinha às vezes; deixamos o onend reiniciar
+        } else {
+          setStatus('Erro: ' + event.error, 'danger');
+        }
+      };
+
+      r.onend = function () {
+        interimEl.textContent = '';
+        if (isRecording && !manualStop) {
+          // Alguns navegadores encerram o reconhecimento sozinhos após uma
+          // pausa mesmo com continuous=true — reinicia automaticamente.
+          try { r.start(); } catch (e) { /* já pode estar rodando */ }
+        } else {
+          setStatus('Pronto');
+        }
+      };
+
+      return r;
+    }
+
+    function start() {
+      manualStop = false;
+      recognition = createRecognition();
+      try {
+        recognition.start();
+        isRecording = true;
+        setStatus('Ouvindo...', 'ok');
+        btnLabel.textContent = 'Parar gravação';
+        toggleBtn.classList.add('recording');
+      } catch (e) {
+        setStatus('Não foi possível acessar o microfone', 'danger');
+      }
+    }
+
+    function stop() {
+      manualStop = true;
+      isRecording = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) { /* ignora */ }
+      }
+      btnLabel.textContent = 'Iniciar gravação';
+      toggleBtn.classList.remove('recording');
+      setStatus('Pronto');
+      interimEl.textContent = '';
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (isRecording) stop(); else start();
+    });
+
+    copyBtn.addEventListener('click', function () {
+      const text = output.value;
+      if (!text) return;
+      const done = function () {
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copiado!';
+        setTimeout(function () { copyBtn.textContent = original; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+
+    function fallbackCopy(text, done) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignora falha silenciosa */ }
+      document.body.removeChild(tmp);
+      done();
+    }
+
+    clearBtn.addEventListener('click', function () {
+      state = initState();
+      output.value = '';
+      interimEl.textContent = '';
+    });
+  }
+
+  return { render: render, initState: initState, appendResult: appendResult, toText: toText };
+})();
+</script>
+
+<script>
+/* =========================================================================
    DBA TOOLS — configuração central
    =========================================================================
    Para lançar uma nova versão:
@@ -2371,18 +2725,23 @@ const StatsXmlFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
+
+// Quantas linhas do histórico de versões aparecem de cara na Home antes
+// de precisar clicar em "ver versões mais antigas".
+const CHANGELOG_PAGE_SIZE = 10;
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
-  { v: "1.7", desc: "Nomes das ferramentas em inglês (SQL Formatter, Password Generator, Execution Statistics, Update Statistics; aba \"Início\" virou \"Home\"). Barra lateral agora agrupa Safe Query + SQL Formatter em \"Query\" e as duas estatísticas em \"Statistics\", cada grupo expansível. SQL Formatter ganhou layout em duas colunas (consulta e resultado lado a lado)." },
-  { v: "1.6", desc: "Ícones da barra lateral trocados por SVGs monocromáticos (sem mais emoji colorido) e numerados. Nova funcionalidade Formatador SQL (inspirado no poorsql.com), logo abaixo do Safe Query." },
-  { v: "1.5", desc: "Aba \"Início\" fixa na barra lateral. Atualização de Estatísticas ganhou um painel de opções da cláusula WITH (FULLSCAN, SAMPLE, RESAMPLE, PERSIST_SAMPLE_PERCENT, ALL/COLUMNS/INDEX, NORECOMPUTE, INCREMENTAL, MAXDOP, AUTO_DROP)." },
-  { v: "1.4", desc: "Ícone do app (favicon), opção de tema claro/escuro, e nova funcionalidade Atualização de Estatísticas (lê o XML do plano de execução e gera o script de UPDATE STATISTICS priorizado)." },
-  { v: "1.3", desc: "Adicionada a funcionalidade Estatísticas de Execução (interpreta a saída de SET STATISTICS IO/TIME ON: leituras lógicas por tabela e tempos totais de CPU/decorrido)." },
-  { v: "1.2", desc: "Funcionalidade T-SQL Analyzer renomeada para \"Safe Query\". Adicionado o Gerador de Senhas." },
-  { v: "1.1", desc: "Adicionada a funcionalidade T-SQL Analyzer (detecta comandos perigosos e identifica objetos referenciados)." },
-  { v: "1.0", desc: "Estrutura inicial do aplicativo. Nenhuma funcionalidade adicionada ainda." }
+  { v: "1.8", date: "05/12/2026", desc: "Nova funcionalidade Audio Transcription (reconhecimento de voz do navegador, organiza em parágrafos por pausa configurável). Ícones nos cabeçalhos \"Query\" e \"Statistics\". Removida a numeração das ferramentas. Histórico de versões na Home agora mostra a data de cada uma, com as 10 mais recentes visíveis e um botão para ver as mais antigas." },
+  { v: "1.7", date: "05/12/2026", desc: "Nomes das ferramentas em inglês (SQL Formatter, Password Generator, Execution Statistics, Update Statistics; aba \"Início\" virou \"Home\"). Barra lateral agora agrupa Safe Query + SQL Formatter em \"Query\" e as duas estatísticas em \"Statistics\", cada grupo expansível. SQL Formatter ganhou layout em duas colunas (consulta e resultado lado a lado)." },
+  { v: "1.6", date: "05/12/2026", desc: "Ícones da barra lateral trocados por SVGs monocromáticos (sem mais emoji colorido) e numerados. Nova funcionalidade Formatador SQL (inspirado no poorsql.com), logo abaixo do Safe Query." },
+  { v: "1.5", date: "25/10/2026", desc: "Aba \"Início\" fixa na barra lateral. Atualização de Estatísticas ganhou um painel de opções da cláusula WITH (FULLSCAN, SAMPLE, RESAMPLE, PERSIST_SAMPLE_PERCENT, ALL/COLUMNS/INDEX, NORECOMPUTE, INCREMENTAL, MAXDOP, AUTO_DROP)." },
+  { v: "1.4", date: "25/10/2026", desc: "Ícone do app (favicon), opção de tema claro/escuro, e nova funcionalidade Atualização de Estatísticas (lê o XML do plano de execução e gera o script de UPDATE STATISTICS priorizado)." },
+  { v: "1.3", date: "11/09/2026", desc: "Adicionada a funcionalidade Estatísticas de Execução (interpreta a saída de SET STATISTICS IO/TIME ON: leituras lógicas por tabela e tempos totais de CPU/decorrido)." },
+  { v: "1.2", date: "11/09/2026", desc: "Funcionalidade T-SQL Analyzer renomeada para \"Safe Query\". Adicionado o Gerador de Senhas." },
+  { v: "1.1", date: "11/09/2026", desc: "Adicionada a funcionalidade T-SQL Analyzer (detecta comandos perigosos e identifica objetos referenciados)." },
+  { v: "1.0", date: "11/09/2026", desc: "Estrutura inicial do aplicativo. Nenhuma funcionalidade adicionada ainda." }
 ];
 
 /* =========================================================================
@@ -2400,18 +2759,19 @@ const FEATURES = [
   { id: "sql-formatter", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>', name: "SQL Formatter", render: SqlFormatterFeature.render },
   { id: "password-generator", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777Zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>', name: "Password Generator", render: PasswordGeneratorFeature.render },
   { id: "exec-stats", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>', name: "Execution Statistics", render: StatsFeature.render },
-  { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Update Statistics", render: StatsXmlFeature.render }
+  { id: "stats-update", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>', name: "Update Statistics", render: StatsXmlFeature.render },
+  { id: "audio-transcribe", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>', name: "Audio Transcription", render: AudioTranscribeFeature.render }
 ];
 
 /* SIDEBAR_NAV — organiza os ids de FEATURES em grupos expansíveis na
    barra lateral. Um item do tipo "group" vira uma seção que o usuário
    expande/recolhe; um item do tipo "item" fica solto, no mesmo nível
-   dos cabeçalhos de grupo. A numeração (1, 2, 3...) é sequencial e
-   ignora os cabeçalhos de grupo — só conta ferramentas de verdade. */
+   dos cabeçalhos de grupo. */
 const SIDEBAR_NAV = [
-  { type: "group", id: "grp-query", name: "Query", items: ["sq-analyzer", "sql-formatter"] },
+  { type: "group", id: "grp-query", name: "Query", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>', items: ["sq-analyzer", "sql-formatter"] },
+  { type: "group", id: "grp-statistics", name: "Statistics", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>', items: ["exec-stats", "stats-update"] },
   { type: "item", id: "password-generator" },
-  { type: "group", id: "grp-statistics", name: "Statistics", items: ["exec-stats", "stats-update"] }
+  { type: "item", id: "audio-transcribe" }
 ];
 
 const CHEVRON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
@@ -2442,14 +2802,11 @@ function renderSidebar() {
     return;
   }
 
-  let num = 0;
-
   function buildFeatureBtn(feature) {
-    num++;
     const btn = document.createElement("button");
     btn.className = "feature-btn";
     btn.dataset.id = feature.id;
-    btn.innerHTML = '<span class="num">' + num + '</span><span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
+    btn.innerHTML = '<span class="icon">' + (feature.icon || "•") + '</span><span>' + feature.name + '</span>';
     btn.addEventListener("click", function () {
       selectFeature(feature.id);
     });
@@ -2464,7 +2821,7 @@ function renderSidebar() {
 
       const header = document.createElement("button");
       header.className = "group-header";
-      header.innerHTML = '<span class="chevron">' + CHEVRON_SVG + '</span><span>' + entry.name + '</span>';
+      header.innerHTML = '<span class="chevron">' + CHEVRON_SVG + '</span><span class="icon">' + (entry.icon || "") + '</span><span>' + entry.name + '</span>';
       header.addEventListener("click", function () {
         groupWrap.classList.toggle("expanded");
       });
@@ -2490,12 +2847,37 @@ function renderChangelog(container) {
   const wrap = document.createElement("div");
   wrap.className = "changelog";
   wrap.innerHTML = "<h3>Histórico de versões</h3>";
-  CHANGELOG.forEach(function (entry) {
+
+  const list = document.createElement("div");
+  list.className = "changelog-list";
+  wrap.appendChild(list);
+
+  function renderRow(entry) {
     const row = document.createElement("div");
     row.className = "changelog-entry";
-    row.innerHTML = '<span class="v">v' + entry.v + '</span><span class="desc">' + entry.desc + '</span>';
-    wrap.appendChild(row);
-  });
+    row.innerHTML =
+      '<span class="v">v' + entry.v + '</span>' +
+      '<span class="date">' + (entry.date || '') + '</span>' +
+      '<span class="desc">' + entry.desc + '</span>';
+    list.appendChild(row);
+  }
+
+  const visible = CHANGELOG.slice(0, CHANGELOG_PAGE_SIZE);
+  const rest = CHANGELOG.slice(CHANGELOG_PAGE_SIZE);
+
+  visible.forEach(renderRow);
+
+  if (rest.length > 0) {
+    const moreBtn = document.createElement("button");
+    moreBtn.className = "changelog-more";
+    moreBtn.textContent = "Ver versões mais antigas (" + rest.length + ")";
+    moreBtn.addEventListener("click", function () {
+      rest.forEach(renderRow);
+      moreBtn.remove();
+    });
+    wrap.appendChild(moreBtn);
+  }
+
   container.appendChild(wrap);
 }
 
