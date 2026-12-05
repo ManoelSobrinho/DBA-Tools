@@ -912,6 +912,19 @@
   #feature-transcribe .transcribe-pause-field select:focus{ outline: none; border-color: var(--accent); }
   #feature-transcribe .transcribe-pause-field select:disabled{ opacity: .5; cursor: not-allowed; }
 
+  #feature-transcribe .transcribe-waveform-wrap{
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    overflow: hidden;
+  }
+  #feature-transcribe #transcribe-waveform{
+    display: block;
+    width: 100%;
+    height: 60px;
+  }
+
   #feature-transcribe .transcribe-interim{
     min-height: 18px;
     margin-bottom: 10px;
@@ -2502,42 +2515,93 @@ const StatsXmlFeature = (function () {
    feita por um serviço do navegador (ex.: servidores do Google no Chrome),
    não localmente. Só funciona em navegadores com suporte (Chrome/Edge) e
    pede permissão do microfone.
+
+   Um parágrafo é fechado de duas formas: (1) uma pausa >= o tempo
+   escolhido, ou (2) a pessoa falar a palavra-chave "ponto", que força a
+   quebra na hora, mesmo sem pausa nenhuma — a palavra-chave é removida da
+   transcrição, não vira texto. Todo parágrafo fechado ganha um ponto final
+   no fim, se ainda não tiver uma pontuação de encerramento.
+
+   Também tenta desenhar, de forma best-effort, uma onda sonora do
+   microfone num <canvas> via getUserMedia + Web Audio API — é um extra
+   visual, independente do reconhecimento de voz em si: se o navegador não
+   suportar ou a permissão falhar, a transcrição continua funcionando
+   normalmente, só sem o desenho.
    ========================================================================= */
 const AudioTranscribeFeature = (function () {
 
   const MIC_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>';
 
-  function initState() { return { paragraphs: [""], lastResultAt: null }; }
+  const KEYWORD_RE = '\\bponto\\b';
+
+  function initState() { return { paragraphs: [], lastResultAt: null, pendingBreak: false }; }
   function capitalizeFirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 
-  function appendResult(state, text, now, pauseMs) {
-    const trimmed = (text || "").trim();
-    if (!trimmed) return state;
-    const paragraphs = state.paragraphs.slice();
-    const gapExceeded = state.lastResultAt !== null && (now - state.lastResultAt) >= pauseMs;
-    if (gapExceeded || (paragraphs.length === 1 && paragraphs[0] === "")) {
-      if (paragraphs.length === 1 && paragraphs[0] === "") {
-        paragraphs[0] = capitalizeFirst(trimmed);
-      } else {
-        paragraphs.push(capitalizeFirst(trimmed));
-      }
-    } else {
-      const idx = paragraphs.length - 1;
-      paragraphs[idx] = paragraphs[idx] + " " + trimmed;
-    }
-    return { paragraphs: paragraphs, lastResultAt: now };
+  function ensureEndPunctuation(s) {
+    const trimmed = s.replace(/\s+$/, '');
+    if (!trimmed) return trimmed;
+    if (/[.!?…]$/.test(trimmed)) return trimmed;
+    return trimmed + '.';
   }
 
-  function toText(state) { return state.paragraphs.join("\n\n"); }
+  function appendResult(state, text, now, pauseMs) {
+    const raw = text || '';
+    const parts = raw.split(new RegExp(KEYWORD_RE, 'gi'));
+    const hasKeyword = parts.length > 1;
+    const anyContent = hasKeyword || raw.trim().length > 0;
+    if (!anyContent) return state;
+
+    const paragraphs = state.paragraphs.slice();
+    let pendingBreak = state.pendingBreak;
+
+    parts.forEach(function (part, i) {
+      const trimmed = part.trim();
+      const isFirstPart = i === 0;
+      const gapExceeded = isFirstPart && state.lastResultAt !== null && (now - state.lastResultAt) >= pauseMs;
+      const forceBreak = (!isFirstPart) || pendingBreak;
+      const shouldBreak = forceBreak || gapExceeded;
+
+      if (trimmed.length === 0) {
+        if (!isFirstPart) pendingBreak = true;
+        return;
+      }
+
+      if (paragraphs.length === 0 || shouldBreak) {
+        if (paragraphs.length > 0) {
+          const prevIdx = paragraphs.length - 1;
+          paragraphs[prevIdx] = ensureEndPunctuation(paragraphs[prevIdx]);
+        }
+        paragraphs.push(capitalizeFirst(trimmed));
+      } else {
+        const idx = paragraphs.length - 1;
+        paragraphs[idx] = paragraphs[idx] + ' ' + trimmed;
+      }
+      pendingBreak = false;
+    });
+
+    return { paragraphs: paragraphs, lastResultAt: now, pendingBreak: pendingBreak };
+  }
+
+  function finalizeState(state) {
+    if (state.paragraphs.length === 0) return state;
+    const paragraphs = state.paragraphs.slice();
+    const lastIdx = paragraphs.length - 1;
+    paragraphs[lastIdx] = ensureEndPunctuation(paragraphs[lastIdx]);
+    return { paragraphs: paragraphs, lastResultAt: state.lastResultAt, pendingBreak: state.pendingBreak };
+  }
+
+  function toText(state) { return state.paragraphs.join('\n\n'); }
 
   function render(container) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     container.innerHTML =
       '<h1>Audio Transcription</h1>' +
-      '<p class="subtitle">Clique em Iniciar, fale, e o texto vai sendo transcrito e organizado em parágrafos automaticamente. ' +
-      'Diferente das outras ferramentas deste app, esta depende de internet: a transcrição é feita por um serviço de voz do ' +
-      'próprio navegador (não é um processamento 100% local). Funciona melhor no Chrome ou Edge, e pede permissão do microfone.</p>' +
+      '<p class="subtitle">Clique em Iniciar, fale, e o texto vai sendo transcrito e organizado em parágrafos automaticamente ' +
+      '(por pausa, ou dizendo a palavra "ponto" para quebrar o parágrafo na hora — ela não entra no texto). Cada parágrafo ' +
+      'fechado ganha um ponto final. Diferente das outras ferramentas deste app, esta depende de internet: a transcrição é ' +
+      'feita por um serviço de voz do próprio navegador (não é um processamento 100% local). Funciona melhor no Chrome ou ' +
+      'Edge, e pede permissão do microfone.</p>' +
       '<div id="feature-transcribe">' +
 
         (!SR ?
@@ -2562,6 +2626,10 @@ const AudioTranscribeFeature = (function () {
           '</label>' +
         '</div>' +
 
+        '<div class="transcribe-waveform-wrap">' +
+          '<canvas id="transcribe-waveform" width="760" height="60"></canvas>' +
+        '</div>' +
+
         '<div class="transcribe-interim" id="transcribe-interim"></div>' +
 
         '<div class="editor-label">Transcrição</div>' +
@@ -2584,6 +2652,7 @@ const AudioTranscribeFeature = (function () {
     const output = container.querySelector('#transcribe-output');
     const copyBtn = container.querySelector('#transcribe-btn-copy');
     const clearBtn = container.querySelector('#transcribe-btn-clear');
+    const waveformCanvas = container.querySelector('#transcribe-waveform');
 
     if (!SR) return; // nothing else to wire up — unsupported browser
 
@@ -2598,6 +2667,75 @@ const AudioTranscribeFeature = (function () {
       statusEl.textContent = text;
       statusEl.className = 'transcribe-status' + (kind ? ' ' + kind : '');
     }
+
+    /* ---------------- onda sonora (best-effort, nunca bloqueia a transcrição) ---------------- */
+    let audioCtx = null, analyser = null, micStream = null, waveformRAF = null;
+
+    function startWaveform() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC || !waveformCanvas || !waveformCanvas.getContext) return;
+
+        navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (stream) {
+          micStream = stream;
+          audioCtx = new AC();
+          const source = audioCtx.createMediaStreamSource(stream);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          source.connect(analyser);
+          const bufferLength = analyser.frequencyBinCount;
+          const dataArray = new Uint8Array(bufferLength);
+          const ctx2d = waveformCanvas.getContext('2d');
+          if (!ctx2d) return;
+
+          const accent = (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '#4f8cff').trim();
+
+          function draw() {
+            waveformRAF = requestAnimationFrame(draw);
+            analyser.getByteTimeDomainData(dataArray);
+            const w = waveformCanvas.width, h = waveformCanvas.height;
+            ctx2d.clearRect(0, 0, w, h);
+            ctx2d.lineWidth = 2;
+            ctx2d.strokeStyle = accent || '#4f8cff';
+            ctx2d.beginPath();
+            const sliceWidth = w / bufferLength;
+            let x = 0;
+            for (let i = 0; i < bufferLength; i++) {
+              const v = dataArray[i] / 128.0;
+              const y = (v * h) / 2;
+              if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+              x += sliceWidth;
+            }
+            ctx2d.lineTo(w, h / 2);
+            ctx2d.stroke();
+          }
+          draw();
+        }).catch(function () {
+          // sem permissão/microfone para a onda — a transcrição em si não depende disso
+        });
+      } catch (e) { /* onda sonora é só um extra — nunca deixa quebrar o resto */ }
+    }
+
+    function stopWaveform() {
+      if (waveformRAF) cancelAnimationFrame(waveformRAF);
+      waveformRAF = null;
+      if (micStream) {
+        try { micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignora */ }
+        micStream = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) { /* ignora */ }
+        audioCtx = null;
+      }
+      analyser = null;
+      if (waveformCanvas && waveformCanvas.getContext) {
+        const ctx2d = waveformCanvas.getContext('2d');
+        if (ctx2d) ctx2d.clearRect(0, 0, waveformCanvas.width, waveformCanvas.height);
+      }
+    }
+
+    /* ---------------- reconhecimento de voz ---------------- */
 
     function createRecognition() {
       const r = new SR();
@@ -2626,6 +2764,7 @@ const AudioTranscribeFeature = (function () {
           manualStop = true;
           btnLabel.textContent = 'Iniciar gravação';
           toggleBtn.classList.remove('recording');
+          stopWaveform();
         } else if (event.error === 'no-speech') {
           // silêncio — a API encerra sozinha às vezes; deixamos o onend reiniciar
         } else {
@@ -2656,6 +2795,7 @@ const AudioTranscribeFeature = (function () {
         setStatus('Ouvindo...', 'ok');
         btnLabel.textContent = 'Parar gravação';
         toggleBtn.classList.add('recording');
+        startWaveform();
       } catch (e) {
         setStatus('Não foi possível acessar o microfone', 'danger');
       }
@@ -2671,6 +2811,10 @@ const AudioTranscribeFeature = (function () {
       toggleBtn.classList.remove('recording');
       setStatus('Pronto');
       interimEl.textContent = '';
+      stopWaveform();
+
+      state = finalizeState(state);
+      output.value = toText(state);
     }
 
     toggleBtn.addEventListener('click', function () {
@@ -2711,7 +2855,13 @@ const AudioTranscribeFeature = (function () {
     });
   }
 
-  return { render: render, initState: initState, appendResult: appendResult, toText: toText };
+  return {
+    render: render,
+    initState: initState,
+    appendResult: appendResult,
+    finalizeState: finalizeState,
+    toText: toText
+  };
 })();
 </script>
 
@@ -2725,7 +2875,7 @@ const AudioTranscribeFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 
 // Quantas linhas do histórico de versões aparecem de cara na Home antes
 // de precisar clicar em "ver versões mais antigas".
@@ -2733,6 +2883,7 @@ const CHANGELOG_PAGE_SIZE = 10;
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
+  { v: "1.9", date: "05/12/2026", desc: "Audio Transcription: a palavra-chave \"ponto\" agora também força a quebra de parágrafo (além da pausa), cada parágrafo fechado ganha um ponto final automático, e aparece uma onda sonora do microfone enquanto grava (quando o navegador permite)." },
   { v: "1.8", date: "05/12/2026", desc: "Nova funcionalidade Audio Transcription (reconhecimento de voz do navegador, organiza em parágrafos por pausa configurável). Ícones nos cabeçalhos \"Query\" e \"Statistics\". Removida a numeração das ferramentas. Histórico de versões na Home agora mostra a data de cada uma, com as 10 mais recentes visíveis e um botão para ver as mais antigas." },
   { v: "1.7", date: "05/12/2026", desc: "Nomes das ferramentas em inglês (SQL Formatter, Password Generator, Execution Statistics, Update Statistics; aba \"Início\" virou \"Home\"). Barra lateral agora agrupa Safe Query + SQL Formatter em \"Query\" e as duas estatísticas em \"Statistics\", cada grupo expansível. SQL Formatter ganhou layout em duas colunas (consulta e resultado lado a lado)." },
   { v: "1.6", date: "05/12/2026", desc: "Ícones da barra lateral trocados por SVGs monocromáticos (sem mais emoji colorido) e numerados. Nova funcionalidade Formatador SQL (inspirado no poorsql.com), logo abaixo do Safe Query." },
