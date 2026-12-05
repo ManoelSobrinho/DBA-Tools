@@ -3531,14 +3531,18 @@ const BlockingFeature = (function () {
     // setas (atrás dos cartões): verde sólida quando quem bloqueia está
     // "executando" (head blocker); vermelha tracejada quando quem bloqueia
     // está, ela mesma, bloqueada (bloqueio em cadeia).
+    // Âncoras sempre no cabeçalho colorido (não no centro do cartão todo) —
+    // assim a seta nunca cruza por cima do ícone de cadeado/texto do corpo,
+    // não importa quantas linhas o cartão tenha.
+    const arrowHeaderH = 34;
     layout.items.forEach(function (item, i) {
       if (item.parentIndex === null || item.parentIndex === undefined) return;
       const parent = layout.items[item.parentIndex];
       const parentRow = rows[item.parentIndex];
       const fromX = margin + parent.x + parent.w;
-      const fromY = margin + parent.y + parent.h / 2;
+      const fromY = margin + parent.y + arrowHeaderH / 2;
       const toX = margin + item.x;
-      const toY = margin + item.y + item.h / 2;
+      const toY = margin + item.y + arrowHeaderH / 2;
       const isDirect = parentRow.group === "head";
       const color = isDirect ? PALETTE.green.border : PALETTE.red.border;
 
@@ -3571,7 +3575,7 @@ const BlockingFeature = (function () {
       const item = layout.items[i];
       const x = margin + item.x, y = margin + item.y, w = item.w, h = item.h;
       const pal = paletteFor(r.group);
-      const headerH = 34;
+      const headerH = arrowHeaderH;
 
       roundRect(ctx, x, y, w, h, 10);
       ctx.fillStyle = "#ffffff";
@@ -3836,7 +3840,7 @@ const BlockingFeature = (function () {
      3. Salve o arquivo com o nome "DBA Tools v<versão>.html".
    ========================================================================= */
 
-const APP_VERSION = "2.2";
+const APP_VERSION = "2.3";
 
 // Quantas linhas do histórico de versões aparecem de cara na Home antes
 // de precisar clicar em "ver versões mais antigas".
@@ -3844,6 +3848,7 @@ const CHANGELOG_PAGE_SIZE = 10;
 
 // Histórico de versões — mais recente primeiro.
 const CHANGELOG = [
+  { v: "2.3", date: "05/12/2026", desc: "Correção visual no Live Blocking Monitor: a seta que entra num cartão bloqueado agora encosta sempre no cabeçalho colorido, não mais no meio do cartão — antes ela podia cair em cima do ícone de cadeado, parecendo uma seta quebrada/duplicada." },
   { v: "2.2", date: "05/12/2026", desc: "Imagem do Live Blocking Monitor redesenhada: cartões por sessão em colunas (um nível de bloqueio por coluna) ligados por setas — verde sólida quando quem bloqueia está executando, vermelha tracejada quando é um bloqueio em cadeia — com cadeado aberto/fechado, status e wait_resource. Removidos o título, o \"gerado em\" e o rodapé da imagem; legenda menor." },
   { v: "2.1", date: "05/12/2026", desc: "Nova aba Blocking, com a funcionalidade Live Blocking Monitor: copie a query de bloqueios pronta, rode no SSMS, cole o retorno e gere uma imagem mostrando quem bloqueou quem — com destaque para sessões \"sleeping\" e o wait_resource de cada bloqueio. A imagem pode ser copiada ou baixada como PNG." },
   { v: "2.0", date: "05/12/2026", desc: "Audio Transcription ganhou uma opção para ligar/desligar a palavra-chave \"ponto\" — quando desmarcada, a palavra entra no texto normalmente e só a pausa quebra o parágrafo." },
